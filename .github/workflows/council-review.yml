@@ -1,0 +1,33 @@
+# Caller stub for the council review reusable workflow. All logic lives in
+# pinginc/actions/.github/workflows/council-review.yml. This file forwards every
+# event the reusable workflow acts on, so a change to what an event does ships
+# from there without editing this file. pinginc/actions .github/council/README.md
+# says what each event does: "Autorun" for opened, reopened, and
+# ready_for_review, and "Gate members" for synchronize and pull_request_review.
+
+name: Council Review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, labeled, synchronize]
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  council:
+    # Everything the reusable workflow does with this token: read the checkout, post comments and labels, create labels. Auto-merge uses the pingci PAT.
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    uses: pinginc/actions/.github/workflows/council-review.yml@main
+    # Exactly the secrets the reusable workflow declares, so no other repo or
+    # org secret reaches it.  One it adds later arrives only once it is listed
+    # here.
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+      PINGCI_APP_CLIENT_ID: ${{ secrets.PINGCI_APP_CLIENT_ID }}
+      PINGCI_APP_PRIVATE_KEY: ${{ secrets.PINGCI_APP_PRIVATE_KEY }}
+      PINGCI_TOKEN: ${{ secrets.PINGCI_TOKEN }}
