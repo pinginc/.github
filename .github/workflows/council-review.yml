@@ -1,7 +1,7 @@
 # Caller stub for the council review reusable workflow. All logic lives in
-# pinginc/actions/.github/workflows/council-review.yml. This file forwards every
+# pinginc/council/.github/workflows/council-review.yml. This file forwards every
 # event the reusable workflow acts on, so a change to what an event does ships
-# from there without editing this file. pinginc/actions .github/council/README.md
+# from there without editing this file. pinginc/council .github/council/README.md
 # says what each event does: "Autorun" for opened, reopened, and
 # ready_for_review, and "Gate members" for synchronize and pull_request_review.
 
@@ -20,7 +20,7 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
-    uses: pinginc/actions/.github/workflows/council-review.yml@main
+    uses: pinginc/council/.github/workflows/council-review.yml@main
     # Exactly the secrets the reusable workflow declares, so no other repo or
     # org secret reaches it.  One it adds later arrives only once it is listed
     # here.
