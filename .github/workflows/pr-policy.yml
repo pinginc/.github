@@ -1,9 +1,19 @@
 name: PR Policy
 
-# Canonical PR Policy workflow, synced to every managed repo by pinginc/repos.
+# Canonical PR Policy workflow. pinginc/repos gives every production repo
+# either a copy of it or a caller stub that runs it via workflow_call (see
+# docs/synced-workflows.md); this repo runs it directly on its own PRs.
 # https://www.notion.so/laurel-ai/38980a6931918189906fdd33bcb187c3
 
 on:
+  workflow_call:
+    secrets:
+      PINGCI_APP_CLIENT_ID:
+        required: false
+      PINGCI_APP_PRIVATE_KEY:
+        required: false
+      PINGCI_TOKEN:
+        required: false
   pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
 
@@ -53,8 +63,10 @@ jobs:
       # one authorship label, which is what pr-lint requires. An edit still labels
       # a PR that lacks them, e.g. an edit that races the push run; the labeler
       # is idempotent.
-      # The label names below are copies of labeler/labels.sh and
-      # labeler/classify.sh; rename them together. The "pure edit" test
+      # Keep the label names below aligned with labeler/labels.sh,
+      # internal/labeler/classify.go and pinginc/repos labels.yml. Apply new
+      # managed labels in pinginc/repos before updating their consumers.
+      # The "pure edit" test
       # (edited, base unchanged) is repeated in the concurrency group and in
       # review-picker's if:, since job-level if: and concurrency can't read a
       # step or job output without adding a job to every run.
@@ -72,6 +84,10 @@ jobs:
         # pr-lint still runs and reports on the labels the PR has; the last step fails the job.
         continue-on-error: true
         uses: pinginc/actions/.github/actions/labeler@main
+        with:
+          # pinginc/repos creates labels for the synced callers and for
+          # pinginc/actions itself, so this workflow does not upsert them.
+          ensure-labels: "false"
       - name: Lint
         uses: pinginc/actions/.github/actions/pr-lint@main
         with:
