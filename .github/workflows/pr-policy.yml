@@ -33,7 +33,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      # Matching an agent PR's requester reads org members, which GITHUB_TOKEN cannot.
+      # Matching an agent PR's requester reads org members and searches the org's other PRs, which GITHUB_TOKEN cannot.
       - id: token
         if: github.event.pull_request.user.type == 'Bot'
         uses: pinginc/actions/.github/actions/pingci-token@main
@@ -41,6 +41,7 @@ jobs:
           app-client-id: ${{ secrets.PINGCI_APP_CLIENT_ID }}
           app-private-key: ${{ secrets.PINGCI_APP_PRIVATE_KEY }}
           fallback-token: ${{ secrets.PINGCI_TOKEN }}
+          repositories: "*"
           permission-members: read
           permission-pull-requests: write
       - uses: pinginc/actions/.github/actions/assign-author@main
